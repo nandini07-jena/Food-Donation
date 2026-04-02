@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareBite Pro | Food Rescue Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg-gray: #f9fafb;
+            --sidebar-dark: #111827;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { margin: 0; display: flex; background: var(--bg-gray); height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 260px;
+            background: var(--sidebar-dark);
+            color: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 3rem; display: flex; align-items: center; gap: 10px; }
+        
+        .nav-link {
+            padding: 0.75rem 1rem;
+            color: #9ca3af;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active { background: #374151; color: white; }
+
+        /* Main Content Area */
+        main { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .user-profile { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+
+        /* Impact Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--white); padding: 1.5rem; border-radius: 12px; shadow: var(--shadow); border: 1px solid #e5e7eb; }
+        .stat-card h4 { margin: 0; color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; }
+        .stat-card p { margin: 0.5rem 0 0 0; font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+
+        /* Main Interface Split */
+        .content-grid { display: grid; grid-template-columns: 350px 1fr; gap: 2rem; }
+
+        /* Card Styling */
+        .glass-card { background: var(--white); padding: 1.5rem; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: var(--shadow); }
+        
+        .input-field {
+            width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 1rem; margin-top: 0.4rem;
+        }
+
+        .btn-primary {
+            width: 100%; background: var(--primary); color: white; border: none; padding: 0.75rem; 
+            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        /* Listings Feed */
+        .search-bar { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 1.5rem; }
+        
+        .donation-item {
+            background: white; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+            border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;
+            transition: transform 0.2s;
+        }
+        .donation-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+        .item-info h4 { margin: 0; font-size: 1.1rem; }
+        .item-info p { margin: 4px 0; font-size: 0.875rem; color: var(--text-muted); }
+
+        .tag { font-size: 0.75rem; padding: 4px 8px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-weight: 600; }
+
+        /* Success Toast */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: white;
+            padding: 1rem 2rem; border-radius: 8px; display: none; z-index: 100;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid { grid-template-columns: 1fr; }
+            aside { width: 80px; padding: 1rem; }
+            .brand span, .nav-link span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">🌱 <span>ShareBite</span></div>
+        <div class="nav-link active" onclick="showTab('discover')">🔍 <span>Discover Food</span></div>
+        <div class="nav-link" onclick="showTab('my-claims')">📦 <span>My Claims</span></div>
+        <div class="nav-link" onclick="showTab('settings')">⚙️ <span>Settings</span></div>
+        
+        <div style="margin-top: auto;">
+            <div class="nav-link">🚪 <span>Logout</span></div>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <h1>Volunteer Dashboard</h1>
+            <div class="user-profile">
+                <span>📍 Downtown Charity Center</span>
+                <img src="https://ui-avatars.com/api/?name=Charity+User&background=10b981&color=fff" width="40" style="border-radius: 50%;">
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Meals Saved</h4>
+                <p id="total-meals">1,284</p>
+            </div>
+            <div class="stat-card">
+                <h4>Active Donations</h4>
+                <p id="active-count">2</p>
+            </div>
+            <div class="stat-card">
+                <h4>CO2 Offset</h4>
+                <p>342 kg</p>
+            </div>
+        </div>
+
+        <div class="content-grid" id="discover-view">
+            <div class="glass-card">
+                <h3>Post Surplus Food</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">For Restaurants & Stores</p>
+                
+                <form id="post-form">
+                    <label>Food Description</label>
+                    <input type="text" id="food-title" class="input-field" placeholder="e.g. 20 Artisan Sourdough Loaves" required>
+                    
+                    <label>Pick-up Location</label>
+                    <input type="text" id="food-loc" class="input-field" placeholder="Store name or address" required>
+                    
+                    <label>Expires In</label>
+                    <select id="food-expiry" class="input-field">
+                        <option value="2 hours">2 Hours</option>
+                        <option value="6 hours">6 Hours</option>
+                        <option value="End of day">End of day</option>
+                    </select>
+                    
+                    <button type="submit" class="btn-primary">Post to Community</button>
+                </form>
+            </div>
+
+            <div>
+                <input type="text" class="search-bar" id="search-input" placeholder="Search by food type or location..." onkeyup="filterFood()">
+                <div id="feed-container">
+                    </div>
+            </div>
+        </div>
+
+        <div id="claims-view" class="hidden" style="display: none;">
+            <h3>Your Pickups</h3>
+            <div id="claims-container">
+                <p style="color: var(--text-muted);">You haven't claimed any items yet today.</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast">Reservation confirmed! 🎉</div>
+
+    <script>
+        let donations = [
+            { id: 1, title: "Fresh Veggie Wraps", donor: "Green Cafe", time: "3 hours", category: "Prepared" },
+            { id: 2, title: "Assorted Bagels (12x)", donor: "Daily Grind", time: "1 hour", category: "Bakery" }
+        ];
+
+        let myClaims = [];
+
+        // Tab Management
+        function showTab(tab) {
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            if (tab === 'discover') {
+                document.getElementById('discover-view').style.display = 'grid';
+                document.getElementById('claims-view').style.display = 'none';
+            } else {
+                document.getElementById('discover-view').style.display = 'none';
+                document.getElementById('claims-view').style.display = 'block';
+                renderClaims();
+            }
+        }
+
+        // Render the main feed
+        function renderFeed(data = donations) {
+            const container = document.getElementById('feed-container');
+            container.innerHTML = '';
+            document.getElementById('active-count').innerText = data.length;
+
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'donation-item';
+                div.innerHTML = `
+                    <div class="item-info">
+                        <span class="tag">${item.category}</span>
+                        <h4>${item.title}</h4>
+                        <p>📍 ${item.donor} • 🕒 Expires in ${item.time}</p>
+                    </div>
+                    <button class="btn-primary" style="width: auto; padding: 0.5rem 1.25rem;" onclick="claimItem(${item.id})">Claim</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Form Submission
+        document.getElementById('post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                title: document.getElementById('food-title').value,
+                donor: document.getElementById('food-loc').value,
+                time: document.getElementById('food-expiry').value,
+                category: "Donation"
+            };
+            donations.unshift(newItem);
+            renderFeed();
+            e.target.reset();
+            showToast("Listing posted successfully!");
+        });
+
+        // Claiming Logic
+        function claimItem(id) {
+            const index = donations.findIndex(d => d.id === id);
+            const item = donations.splice(index, 1)[0];
+            myClaims.push(item);
+            
+            renderFeed();
+            showToast("Food claimed! Check 'My Claims'");
+            
+            // Update stats
+            const mealCount = document.getElementById('total-meals');
+            mealCount.innerText = parseInt(mealCount.innerText.replace(',','')) + 1;
+        }
+
+        function renderClaims() {
+            const container = document.getElementById('claims-container');
+            if (myClaims.length === 0) {
+                container.innerHTML = <p style="color: var(--text-muted);">No active claims.</p>;
+                return;
+            }
+            container.innerHTML = myClaims.map(item => `
+                <div class="donation-item" style="border-left: 5px solid #3b82f6;">
+                    <div class="item-info">
+                        <h4>${item.title}</h4>
+                        <p>Address: 123 Sector, ${item.donor}</p>
+                        <p style="color:var(--primary); font-weight:bold;">Status: Ready for Pickup</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search Filter
+        function filterFood() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = donations.filter(d => 
+                d.title.toLowerCase().includes(query) || d.donor.toLowerCase().includes(query)
+            );
+            renderFeed(filtered);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        // Init
+        renderFeed();
+    </script>
+</body>
+</html>
